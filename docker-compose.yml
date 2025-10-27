@@ -1,0 +1,30 @@
+#version: "3.9"
+services:
+  redpanda:
+    image: redpandadata/redpanda:latest
+    command: >
+      redpanda start --overprovisioned --smp 1 --memory 1G
+      --reserve-memory 0M --node-id 0 --check=false
+      --kafka-addr PLAINTEXT://0.0.0.0:9092
+      --advertise-kafka-addr PLAINTEXT://redpanda:9092
+    ports:
+      - "9092:9092"   # Kafka API
+      - "9644:9644"   # Admin API
+
+  app:
+    build: .
+    command: bash -lc "python -m src.controller"
+    environment:
+      - KAFKA_BOOTSTRAP=redpanda:9092
+      - DB_PATH=/workspace/state.db
+      - OUTPUT_PATH=/workspace/output/articles.json
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - OLLAMA_MODEL=mistral
+      - CONGRESS_API_KEY=${CONGRESS_API_KEY}
+      - TASK_TOPIC=bill_tasks
+      - ANSWER_TOPIC=bill_answers
+      - ARTICLE_TOPIC=bill_articles
+    volumes:
+      - ./:/workspace
+    depends_on:
+      - redpanda
