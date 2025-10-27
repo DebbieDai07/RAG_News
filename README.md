@@ -1,4 +1,5 @@
 # RAG News Generation Challenge – Reference Implementation
+Debbie Dai
 
 This repository builds a Kafka-compatible (Redpanda) distributed pipeline that fetches structured data from Congress.gov and generates Markdown news briefs for 10 target bills using a local LLM via Ollama.
 
